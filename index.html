@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>TechQuest — Beta</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#1e3a8a;--navyd:#1e40af;--navyL:#dbeafe;--navyLL:#eff6ff;
+  --purp:#5b21b6;--purpL:#ede9fe;
+  --green:#166534;--greenL:#dcfce7;--greenM:#16a34a;
+  --amber:#92400e;--amberL:#fef3c7;--amberM:#d97706;
+  --red:#991b1b;--redL:#fee2e2;
+  --gray:#374151;--grayL:#f3f4f6;--grayLL:#f9fafb;
+  --text:#111827;--textm:#6b7280;--texts:#9ca3af;
+  --border:#e5e7eb;--borderD:#d1d5db;
+  --white:#ffffff;--gold:#b45309;
+  --radius:12px;--radiusS:8px;--radiusPill:999px;
+}
+body{background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:flex-start}
+.phone-shell{width:100%;max-width:420px;min-height:100vh;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;flex:1;overflow-y:auto;padding-bottom:72px}
+.screen.active{display:flex}
+
+/* TOP BAR */
+.topbar{background:var(--navy);padding:14px 16px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.logo{color:#fff;font-size:20px;font-weight:700;letter-spacing:-0.5px}
+.logo em{color:#93c5fd;font-style:normal}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.xp-chip{background:rgba(255,255,255,0.15);border-radius:20px;padding:4px 10px;display:flex;align-items:center;gap:4px}
+.xp-chip span{color:#fbbf24;font-size:13px;font-weight:600}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:blink 1.4s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.25}}
+.av-sm{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.2);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,0.4)}
+
+/* BOTTOM NAV */
+.nav{background:#fff;border-top:1px solid var(--border);display:flex;flex-shrink:0;position:sticky;bottom:0;z-index:10}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0 8px;gap:3px;cursor:pointer;border:none;background:transparent;color:var(--texts);transition:color 0.15s}
+.nav-btn.active{color:var(--navy)}
+.nav-btn svg{width:22px;height:22px}
+.nav-btn span{font-size:10px;font-weight:500}
+.nav-badge{position:relative}
+.badge{position:absolute;top:-4px;right:-6px;background:#ef4444;color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:1px 4px;min-width:14px;text-align:center}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card+.card{margin-top:10px}
+
+/* BUTTONS */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:var(--radius);font-size:15px;font-weight:600;cursor:pointer;border:none;transition:transform 0.1s,opacity 0.15s;width:100%}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-success{background:var(--greenM);color:#fff}
+.btn-outline{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:var(--radiusS);width:auto}
+
+/* HERO STRIP */
+.hero{background:var(--navy);padding:20px 16px 24px}
+.hero-greeting{color:rgba(255,255,255,0.7);font-size:14px;margin-bottom:2px}
+.hero-name{color:#fff;font-size:22px;font-weight:700;margin-bottom:14px}
+.streak-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);border-radius:var(--radiusPill);padding:7px 12px;width:fit-content;margin-bottom:14px}
+.streak-row span{color:#fbbf24;font-size:13px;font-weight:600}
+.xp-bar-wrap{margin-bottom:4px}
+.xp-labels{display:flex;justify-content:space-between;margin-bottom:5px}
+.xp-labels span{color:rgba(255,255,255,0.6);font-size:11px}
+.xp-bar{background:rgba(255,255,255,0.15);border-radius:10px;height:9px;overflow:hidden}
+.xp-fill{background:#fbbf24;height:100%;border-radius:10px;transition:width 0.6s ease}
+
+/* SECTION LABEL */
+.sec-label{font-size:11px;font-weight:700;color:var(--texts);text-transform:uppercase;letter-spacing:0.8px;padding:16px 16px 8px}
+
+/* LESSON CARDS */
+.lesson-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;background:#fff;transition:background 0.15s}
+.lesson-card:active{background:var(--grayLL)}
+.lesson-card.locked{opacity:0.5;cursor:default}
+.lesson-icon{width:44px;height:44px;border-radius:var(--radiusS);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.lesson-info{flex:1;min-width:0}
+.lesson-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.lesson-sub{font-size:12px;color:var(--textm)}
+.lesson-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.xp-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:var(--radiusPill);background:var(--navyL);color:var(--navy)}
+.progress-mini{width:48px;height:5px;background:var(--grayL);border-radius:10px;overflow:hidden}
+.progress-mini-fill{height:100%;background:var(--greenM);border-radius:10px}
+
+/* LESSON SCREEN */
+.lesson-header{background:var(--navy);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.back-btn{background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
+.lesson-prog{flex:1;height:8px;background:rgba(255,255,255,0.2);border-radius:10px;overflow:hidden}
+.lesson-prog-fill{height:100%;background:#4ade80;border-radius:10px;transition:width 0.4s}
+.lives{display:flex;gap:4px;flex-shrink:0}
+.heart{font-size:18px}
+.lesson-body{padding:20px 16px;flex:1}
+.q-step{font-size:12px;font-weight:600;color:var(--textm);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px}
+.q-text{font-size:17px;font-weight:600;color:var(--text);line-height:1.5;margin-bottom:20px}
+.q-tip{background:var(--navyLL);border-left:3px solid var(--navy);border-radius:0 var(--radiusS) var(--radiusS) 0;padding:10px 12px;font-size:13px;color:var(--gray);margin-bottom:18px;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.option{padding:14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;font-weight:500;color:var(--text);cursor:pointer;background:#fff;text-align:left;transition:all 0.15s;display:flex;align-items:center;gap:10px}
+.option:active{background:var(--grayLL)}
+.option.selected{border-color:var(--navy);background:var(--navyLL);color:var(--navy)}
+.option.correct{border-color:var(--greenM);background:var(--greenL);color:var(--green)}
+.option.wrong{border-color:#ef4444;background:var(--redL);color:var(--red)}
+.option-letter{width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.feedback-bar{padding:14px 16px;display:flex;align-items:center;gap:10px;border-radius:var(--radius);margin:0 16px 16px;font-size:14px;font-weight:600}
+.feedback-bar.correct{background:var(--greenL);color:var(--green)}
+.feedback-bar.wrong{background:var(--redL);color:var(--red)}
+
+/* XP CELEBRATION */
+.xp-pop{background:var(--amberL);border:1.5px solid var(--amberM);border-radius:var(--radius);padding:12px 16px;margin:0 16px 12px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--amber)}
+
+/* RESULT SCREEN */
+.result-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center}
+.result-icon{font-size:64px;margin-bottom:16px}
+.result-title{font-size:24px;font-weight:700;color:var(--text);margin-bottom:8px}
+.result-sub{font-size:15px;color:var(--textm);margin-bottom:28px}
+.result-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;margin-bottom:28px}
+.rstat{background:var(--grayLL);border-radius:var(--radiusS);padding:12px 8px;text-align:center}
+.rstat-val{font-size:22px;font-weight:700;color:var(--text)}
+.rstat-lbl{font-size:11px;color:var(--textm);margin-top:2px}
+
+/* PODIO SCREEN */
+.podio-hero{background:var(--navy);padding:20px 16px 28px;text-align:center}
+.podio-title{color:#fff;font-size:20px;font-weight:700;margin-bottom:4px}
+.podio-sub{color:rgba(255,255,255,0.6);font-size:12px;margin-bottom:20px}
+.podio-wrap{display:flex;align-items:flex-end;justify-content:center;gap:8px}
+.p-col{display:flex;flex-direction:column;align-items:center;gap:5px}
+.p-av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid transparent;font-size:13px}
+.p-av.gold{background:#fef3c7;color:#78350f;border-color:#fbbf24;width:48px;height:48px}
+.p-av.silver{background:#f1f5f9;color:#475569;border-color:#94a3b8;width:40px;height:40px}
+.p-av.bronze{background:#fef3c7;color:#7c2d12;border-color:#c2410c;width:36px;height:36px}
+.p-name{color:rgba(255,255,255,0.85);font-size:11px;font-weight:600;text-align:center}
+.p-xp{color:rgba(255,255,255,0.5);font-size:10px}
+.p-block{border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.pb-gold{background:rgba(251,191,36,0.25);border:0.5px solid rgba(251,191,36,0.5);width:74px;height:80px}
+.pb-silver{background:rgba(148,163,184,0.2);border:0.5px solid rgba(148,163,184,0.4);width:74px;height:58px}
+.pb-bronze{background:rgba(180,103,51,0.15);border:0.5px solid rgba(180,103,51,0.3);width:74px;height:40px}
+.rank-list{padding:0 16px;margin-top:16px}
+.rank-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:var(--radius);background:#fff;border:1px solid var(--border);margin-bottom:8px;transition:all 0.4s}
+.rank-row.me{border-color:var(--navy);background:var(--navyLL)}
+.rank-row.up{border-color:#16a34a;background:#f0fdf4}
+.rank-row.down{border-color:#ef4444;background:#fef2f2}
+.rank-num{width:22px;text-align:center;font-size:13px;font-weight:700;color:var(--textm);flex-shrink:0}
+.rank-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.rank-info{flex:1;min-width:0}
+.rank-name{font-size:13px;font-weight:600;color:var(--text)}
+.rank-xpstr{font-size:11px;color:var(--textm)}
+.rank-pts{font-size:13px;font-weight:700;color:var(--navy)}
+.rank-arrow{font-size:13px;width:16px;text-align:center}
+.feed-box{margin:16px;background:var(--grayLL);border-radius:var(--radius);padding:12px}
+.feed-title{font-size:11px;font-weight:700;color:var(--texts);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:8px}
+.feed-item{font-size:12px;color:var(--textm);padding:4px 0;display:flex;align-items:center;gap:6px;animation:fadeUp 0.4s ease;border-bottom:1px solid var(--border)}
+.feed-item:last-child{border-bottom:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.live-counter{display:flex;align-items:center;gap:6px;margin:0 16px 0;padding:10px 12px;background:var(--greenL);border-radius:var(--radiusS);font-size:12px;font-weight:600;color:var(--green)}
+
+/* TAREFAS */
+.task-hero{background:var(--purp);padding:18px 16px 22px}
+.task-title{color:#fff;font-size:20px;font-weight:700;margin-bottom:4px}
+.task-sub{color:rgba(255,255,255,0.6);font-size:12px;margin-bottom:14px}
+.task-prog-row{display:flex;align-items:center;gap:10px}
+.task-prog-bar{flex:1;height:8px;background:rgba(255,255,255,0.2);border-radius:10px;overflow:hidden}
+.task-prog-fill{height:100%;background:#a78bfa;border-radius:10px;transition:width 0.5s}
+.task-prog-label{color:rgba(255,255,255,0.7);font-size:12px;font-weight:600;flex-shrink:0}
+.bonus-banner{display:flex;align-items:center;gap:10px;margin:14px 16px 0;background:var(--amberL);border:1px solid #fcd34d;border-radius:var(--radius);padding:12px 14px}
+.bonus-icon{font-size:24px;flex-shrink:0}
+.bonus-info{flex:1}
+.bonus-ttl{font-size:13px;font-weight:700;color:var(--amber)}
+.bonus-stl{font-size:11px;color:#b45309}
+.bonus-xp{font-size:16px;font-weight:700;color:var(--amber)}
+.task-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);background:#fff;cursor:pointer;transition:background 0.15s}
+.task-item:active{background:var(--grayLL)}
+.task-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.2s}
+.task-check.done{background:var(--greenM);border-color:var(--greenM);color:#fff}
+.task-body{flex:1}
+.task-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.task-name.done-text{color:var(--texts);text-decoration:line-through}
+.task-desc{font-size:12px;color:var(--textm)}
+.task-xp{font-size:12px;font-weight:700;padding:3px 8px;border-radius:var(--radiusPill);flex-shrink:0}
+.task-xp.done{background:var(--greenL);color:var(--green)}
+.task-xp.todo{background:var(--purpL);color:var(--purp)}
+
+/* PERFIL */
+.perfil-hero{background:var(--navy);padding:24px 16px 28px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.big-av{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.2);color:#fff;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,0.4);margin-bottom:10px}
+.perfil-name{color:#fff;font-size:20px;font-weight:700;margin-bottom:2px}
+.perfil-turma{color:rgba(255,255,255,0.6);font-size:13px;margin-bottom:16px}
+.nivel-ring{background:rgba(255,255,255,0.1);border-radius:var(--radiusPill);padding:6px 14px;display:flex;align-items:center;gap:6px}
+.nivel-ring span{color:#fbbf24;font-size:13px;font-weight:700}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:16px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.stat-cell{padding:14px 8px;text-align:center;background:#fff}
+.stat-cell+.stat-cell{border-left:1px solid var(--border)}
+.stat-val{font-size:20px;font-weight:700;color:var(--text)}
+.stat-lbl{font-size:11px;color:var(--textm);margin-top:2px}
+.badges-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px 16px}
+.badge-item{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.badge-icon{width:48px;height:48px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:22px;border:1.5px solid var(--border)}
+.badge-icon.unlocked{background:var(--amberL);border-color:#fcd34d}
+.badge-icon.locked{background:var(--grayL);opacity:0.5;filter:grayscale(1)}
+.badge-lbl{font-size:10px;color:var(--textm);font-weight:500}
+
+/* ONBOARDING */
+.onboard{background:#fff;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;text-align:center}
+.onboard-icon{font-size:72px;margin-bottom:24px}
+.onboard-title{font-size:26px;font-weight:700;color:var(--text);margin-bottom:10px}
+.onboard-sub{font-size:15px;color:var(--textm);line-height:1.6;margin-bottom:36px}
+.form-group{width:100%;margin-bottom:14px;text-align:left}
+.form-label{font-size:13px;font-weight:600;color:var(--gray);margin-bottom:5px;display:block}
+.form-input{width:100%;padding:13px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:15px;color:var(--text);background:#fff;outline:none;transition:border-color 0.15s}
+.form-input:focus{border-color:var(--navy)}
+
+/* TOAST */
+.toast{background:var(--text);color:#fff;padding:10px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;text-align:center;margin:0 16px;animation:toastIn 0.3s ease;display:none}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* MODULE PROGRESS */
+.module-card{margin:0 16px 10px;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+.module-header{padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;background:#fff}
+.module-icon{font-size:26px;width:44px;height:44px;border-radius:var(--radiusS);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.module-info{flex:1}
+.module-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.module-bar{height:5px;background:var(--grayL);border-radius:10px;overflow:hidden}
+.module-fill{height:100%;border-radius:10px;transition:width 0.5s}
+.module-pct{font-size:12px;font-weight:600;color:var(--textm);flex-shrink:0}
+</style>
+
+<!-- ONBOARDING -->
+<div class="phone-shell">
+
+<div class="screen active" id="screen-onboard">
+  <div class="onboard">
+    <div class="onboard-icon">🖥️</div>
+    <h1 class="onboard-title">Bem-vindo ao TechQuest!</h1>
+    <p class="onboard-sub">Aprenda informática de forma divertida, ganhe XP e dispute o pódio com sua turma em tempo real.</p>
+    <div class="form-group">
+      <label class="form-label">Seu nome</label>
+      <input class="form-input" id="inp-nome" type="text" placeholder="Ex: João Silva" maxlength="20">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Código da turma</label>
+      <input class="form-input" id="inp-turma" type="text" placeholder="Ex: INF2024" maxlength="10" value="INF2024">
+    </div>
+    <button class="btn btn-primary" onclick="startApp()" style="margin-top:8px">Entrar no campeonato 🚀</button>
+    <p style="font-size:12px;color:var(--texts);margin-top:14px">Beta v1.0 — TechQuest</p>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="screen-home">
+  <div class="topbar">
+    <span class="logo">Tech<em>Quest</em></span>
+    <div class="topbar-right">
+      <div class="live-dot"></div>
+      <div class="xp-chip"><span id="hdr-xp">480</span><span style="color:rgba(255,255,255,0.7);font-size:12px">XP</span></div>
+      <div class="av-sm" id="hdr-av">LU</div>
+    </div>
+  </div>
+  <div class="hero">
+    <p class="hero-greeting">Olá, <span id="hero-name">Lucas</span>! 👋</p>
+    <h2 class="hero-name">Bora aprender hoje?</h2>
+    <div class="streak-row">
+      <span style="font-size:18px">🔥</span>
+      <span><span id="streak-count">7</span> dias seguidos!</span>
+      <span style="color:rgba(255,255,255,0.5);font-size:12px;margin-left:4px">+50 XP bônus</span>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-labels"><span>Nível <span id="nivel-num">5</span></span><span id="xp-label">480 / 1000 XP</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:48%"></div></div>
+    </div>
+  </div>
+
+  <div class="sec-label">Trilha de lições</div>
+
+  <div id="lesson-list"></div>
+
+  <div class="sec-label">Módulos</div>
+  <div id="module-list"></div>
+  <div style="height:8px"></div>
+</div>
+
+<!-- LIÇÃO -->
+<div class="screen" id="screen-lesson">
+  <div class="lesson-header">
+    <button class="back-btn" onclick="goBack()">‹</button>
+    <div class="lesson-prog"><div class="lesson-prog-fill" id="les-prog" style="width:0%"></div></div>
+    <div class="lives" id="lives-row"></div>
+  </div>
+  <div class="lesson-body" id="lesson-body"></div>
+</div>
+
+<!-- RESULTADO -->
+<div class="screen" id="screen-result">
+  <div class="result-wrap">
+    <div class="result-icon" id="res-icon">🎉</div>
+    <h2 class="result-title" id="res-title">Lição concluída!</h2>
+    <p class="result-sub" id="res-sub">Você arrasou nessa lição!</p>
+    <div class="result-stats">
+      <div class="rstat"><div class="rstat-val" id="res-xp">+30</div><div class="rstat-lbl">XP ganho</div></div>
+      <div class="rstat"><div class="rstat-val" id="res-acc">100%</div><div class="rstat-lbl">Acertos</div></div>
+      <div class="rstat"><div class="rstat-val" id="res-streak">7</div><div class="rstat-lbl">Dias streak</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="goHome()" style="margin-bottom:12px">Continuar trilha</button>
+    <button class="btn btn-outline" onclick="showScreen('screen-podio')">Ver ranking 🏆</button>
+  </div>
+</div>
+
+<!-- PODIO -->
+<div class="screen" id="screen-podio">
+  <div class="topbar">
+    <span class="logo">Tech<em>Quest</em></span>
+    <div class="topbar-right">
+      <div class="live-dot"></div>
+      <span style="color:rgba(255,255,255,0.7);font-size:12px">ao vivo</span>
+    </div>
+  </div>
+  <div class="podio-hero">
+    <p class="podio-title">🏆 Campeonato semanal</p>
+    <p class="podio-sub" id="podio-sub">Turma INF2024 · atualiza em tempo real</p>
+    <div class="podio-wrap" id="podio-wrap"></div>
+  </div>
+  <div class="live-counter" style="margin-top:14px">
+    <div class="live-dot" style="background:#16a34a"></div>
+    <span id="online-count">12 alunos online agora</span>
+  </div>
+  <div class="rank-list" id="rank-list"></div>
+  <div class="feed-box">
+    <div class="feed-title">Atividade ao vivo</div>
+    <div id="feed-list"></div>
+  </div>
+  <div style="height:8px"></div>
+</div>
+
+<!-- TAREFAS -->
+<div class="screen" id="screen-tarefas">
+  <div class="task-hero">
+    <p class="task-title">✅ Tarefas do dia</p>
+    <p class="task-sub" id="task-sub">Hoje · <span id="task-done-count">2</span> de 4 concluídas</p>
+    <div class="task-prog-row">
+      <div class="task-prog-bar"><div class="task-prog-fill" id="task-prog" style="width:50%"></div></div>
+      <span class="task-prog-label" id="task-prog-lbl">50%</span>
+    </div>
+  </div>
+  <div class="bonus-banner">
+    <span class="bonus-icon">⚡</span>
+    <div class="bonus-info">
+      <div class="bonus-ttl">Bônus diário</div>
+      <div class="bonus-stl">Complete todas as tarefas!</div>
+    </div>
+    <span class="bonus-xp">+100 XP</span>
+  </div>
+  <div style="height:10px"></div>
+  <div id="task-list"></div>
+</div>
+
+<!-- PERFIL -->
+<div class="screen" id="screen-perfil">
+  <div class="topbar">
+    <span class="logo">Tech<em>Quest</em></span>
+  </div>
+  <div class="perfil-hero">
+    <div class="big-av" id="perf-av">LU</div>
+    <p class="perfil-name" id="perf-name">Lucas</p>
+    <p class="perfil-turma" id="perf-turma">Turma INF2024</p>
+    <div class="nivel-ring"><span>⭐</span><span id="perf-nivel">Nível 5 — Explorador</span></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-cell"><div class="stat-val" id="p-xp">480</div><div class="stat-lbl">XP total</div></div>
+    <div class="stat-cell"><div class="stat-val" id="p-streak">7</div><div class="stat-lbl">Streak 🔥</div></div>
+    <div class="stat-cell"><div class="stat-val" id="p-pos">#5</div><div class="stat-lbl">Posição</div></div>
+  </div>
+  <div class="sec-label">Conquistas</div>
+  <div class="badges-grid" id="badges-grid"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="nav" id="main-nav" style="display:none">
+  <button class="nav-btn active" onclick="showTab('home')" id="nav-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+    <span>Início</span>
+  </button>
+  <button class="nav-btn" onclick="showTab('podio')" id="nav-podio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 21v-6M6 3h12l2 6H4z"/><path d="M4 9c0 2.2 1.8 4 4 4h8c2.2 0 4-1.8 4-4"/></svg>
+    <span>Pódio</span>
+  </button>
+  <button class="nav-btn nav-badge" onclick="showTab('tarefas')" id="nav-tarefas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+    <span id="nav-tasks-label">Tarefas</span>
+    <span class="badge" id="task-badge">2</span>
+  </button>
+  <button class="nav-btn" onclick="showTab('perfil')" id="nav-perfil">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    <span>Perfil</span>
+  </button>
+</nav>
+
+</div>
+
+<script>
+const STATE = {
+  name: 'Lucas', initials: 'LU', turma: 'INF2024',
+  xp: 480, nivel: 5, streak: 7, lives: 3,
+  lessonIdx: 0, questionIdx: 0, correctCount: 0, wrongCount: 0,
+  selectedOption: null, answered: false,
+  tasksDone: [true, true, false, false],
+  rankOnline: 12
+};
+
+const PLAYERS = [
+  {id:'JO',name:'João Silva',    xp:1240, color:'#fef3c7',tc:'#78350f'},
+  {id:'MA',name:'Maria Oliveira',xp:820,  color:'#ede9fe',tc:'#4c1d95'},
+  {id:'PE',name:'Pedro Santos',  xp:640,  color:'#dcfce7',tc:'#14532d'},
+  {id:'AN',name:'Ana Lima',      xp:580,  color:'#fce7f3',tc:'#831843'},
+  {id:'LU',name:'Lucas (você)',  xp:480,  color:'#dbeafe',tc:'#1e3a8a'},
+  {id:'CA',name:'Carlos Melo',   xp:410,  color:'#fef9c3',tc:'#713f12'},
+  {id:'FE',name:'Fernanda Costa',xp:390,  color:'#f1f5f9',tc:'#374151'},
+  {id:'BI',name:'Bianca Rocha',  xp:310,  color:'#fce7f3',tc:'#831843'},
+];
+
+const LESSONS = [
+  {id:0,icon:'💻',iconBg:'#dbeafe',title:'Conhecendo o Windows',sub:'Área de trabalho e pastas',xp:30,done:true,locked:false,questions:[
+    {q:'O que é a Área de Trabalho do Windows?',tip:'A Área de Trabalho é a primeira tela que você vê ao ligar o computador.',opts:['A tela principal onde ficam ícones e atalhos','O programa para editar textos','O lugar onde ficam os vírus','A memória do computador'],ans:0},
+    {q:'Para criar uma nova pasta, você deve:',tip:'Clique com o botão direito do mouse em um espaço vazio para ver as opções.',opts:['Clicar com botão direito e escolher "Nova pasta"','Apertar CTRL+V','Abrir o Word e salvar','Desligar e ligar o computador'],ans:0},
+    {q:'O que faz o botão "Iniciar" (ícone do Windows)?',tip:'É o ponto de entrada para todos os programas instalados.',opts:['Abre o menu com todos os programas','Fecha o computador imediatamente','Formata o HD','Abre o navegador de internet'],ans:0},
+  ]},
+  {id:1,icon:'📄',iconBg:'#dcfce7',title:'Word Básico',sub:'Criar e formatar documentos',xp:40,done:false,locked:false,questions:[
+    {q:'Como salvar um documento no Word?',tip:'O atalho de teclado CTRL+S é o mais rápido para salvar.',opts:['CTRL + S ou "Arquivo > Salvar"','Fechar o programa','Apertar DELETE','Clicar em "Imprimir"'],ans:0},
+    {q:'Para deixar um texto em negrito no Word:',tip:'Selecione o texto primeiro, depois aplique a formatação.',opts:['Selecionar o texto e apertar CTRL+N','Apertar F5','Clicar com botão direito e deletar','Salvar o arquivo'],ans:0},
+    {q:'Qual extensão tem um arquivo do Word?',tip:'Arquivos do Word moderno usam a extensão .docx',opts:['.docx','.mp3','.exe','.jpg'],ans:0},
+  ]},
+  {id:2,icon:'📊',iconBg:'#fef3c7',title:'Excel — Fórmulas',sub:'SOMA, MÉDIA e mais',xp:50,done:false,locked:false,questions:[
+    {q:'No Excel, como começa toda fórmula?',tip:'Todo cálculo no Excel precisa começar com o sinal de igual.',opts:['Com o sinal de = (igual)','Com o número 1','Com uma letra maiúscula','Com ponto e vírgula'],ans:0},
+    {q:'A fórmula =SOMA(A1:A5) faz o quê?',tip:'Os dois pontos : indicam um intervalo de células.',opts:['Soma os valores de A1 até A5','Multiplica A1 por A5','Conta quantas células existem','Apaga os dados'],ans:0},
+    {q:'Para calcular a média de notas no Excel, usa-se:',tip:'A função MÉDIA calcula automaticamente a média aritmética.',opts:['=MÉDIA(B1:B10)','=DIVIDE(B1:B10)','=CALCULAR(B1:B10)','=NOTA(B1:B10)'],ans:0},
+  ]},
+  {id:3,icon:'🌐',iconBg:'#fce7f3',title:'Internet segura',sub:'Senhas e golpes digitais',xp:35,done:false,locked:false,questions:[
+    {q:'Uma boa senha deve:',tip:'Senhas fortes combinam letras, números e símbolos.',opts:['Ter letras, números e símbolos variados','Ser o seu nome ou data de nascimento','Ter apenas 3 caracteres','Ser compartilhada com amigos'],ans:0},
+    {q:'O que é phishing?',tip:'Golpistas criam páginas falsas para roubar seus dados.',opts:['Golpe onde criminosos fingem ser empresas reais','Um tipo de vírus de computador','Um programa de antivírus','Uma extensão do Chrome'],ans:0},
+    {q:'Ao usar Wi-Fi público, você deve:',tip:'Redes públicas podem ser monitoradas por pessoas mal-intencionadas.',opts:['Evitar acessar bancos ou dados pessoais','Digitar todas as suas senhas normalmente','Comprar pela internet sem preocupação','Desligar o antivírus'],ans:0},
+  ]},
+  {id:4,icon:'📁',iconBg:'#f3e8ff',title:'Organização de arquivos',sub:'Pastas e extensões',xp:30,done:false,locked:true,questions:[
+    {q:'Qual a melhor forma de organizar seus documentos?',tip:'Pastas organizadas por tema facilitam encontrar arquivos.',opts:['Criar pastas por tema ou data','Salvar tudo na Área de Trabalho','Deixar todos os arquivos misturados','Nunca salvar nada'],ans:0},
+  ]},
+  {id:5,icon:'📧',iconBg:'#fef9c3',title:'E-mail profissional',sub:'Gmail e boas práticas',xp:40,done:false,locked:true,questions:[
+    {q:'Um e-mail profissional deve ter:',tip:'E-mails profissionais precisam de clareza e respeito.',opts:['Assunto claro e texto educado','Emojis e gírias','TUDO EM MAIÚSCULO','Nenhuma saudação'],ans:0},
+  ]},
+];
+
+const MODULES = [
+  {icon:'🖥️',bg:'#dbeafe',name:'Windows',pct:100,color:'#1d4ed8'},
+  {icon:'📄',bg:'#dcfce7',name:'Word',pct:45,color:'#16a34a'},
+  {icon:'📊',bg:'#fef3c7',name:'Excel',pct:10,color:'#d97706'},
+  {icon:'🌐',bg:'#fce7f3',name:'Internet',pct:0,color:'#9333ea'},
+  {icon:'📽️',bg:'#f1f5f9',name:'PowerPoint',pct:0,color:'#6b7280'},
+];
+
+const TASKS = [
+  {name:'Lição do dia',desc:'Completar 1 lição da trilha',xp:30,done:true},
+  {name:'Quiz relâmpago',desc:'Acertar 5 perguntas seguidas',xp:20,done:true},
+  {name:'Desafio prático',desc:'Criar e salvar um documento Word',xp:40,done:false},
+  {name:'Ajude um colega',desc:'Responder uma dúvida no fórum',xp:10,done:false},
+];
+
+const BADGES = [
+  {icon:'🔥',label:'7 dias',unlocked:true},
+  {icon:'🎯',label:'Precisão',unlocked:true},
+  {icon:'🏆',label:'Top 3',unlocked:false},
+  {icon:'📚',label:'Estudioso',unlocked:true},
+  {icon:'⚡',label:'Veloz',unlocked:false},
+  {icon:'🌟',label:'Perfeito',unlocked:false},
+  {icon:'💪',label:'Dedicado',unlocked:false},
+  {icon:'🎓',label:'Mestre',unlocked:false},
+];
+
+const FEED_MSGS = [
+  p=>`${p.name.split(' ')[0]} completou uma lição de Word`,
+  p=>`${p.name.split(' ')[0]} ganhou +40 XP no quiz`,
+  p=>`${p.name.split(' ')[0]} subiu no ranking!`,
+  p=>`${p.name.split(' ')[0]} concluiu tarefa diária`,
+  p=>`${p.name.split(' ')[0]} acertou 5 perguntas seguidas`,
+  p=>`${p.name.split(' ')[0]} manteve a sequência de dias`,
+];
+
+// ── INIT ──
+function startApp() {
+  const nome = document.getElementById('inp-nome').value.trim() || 'Aluno';
+  const turma = document.getElementById('inp-turma').value.trim() || 'INF2024';
+  STATE.name = nome;
+  STATE.initials = nome.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  STATE.turma = turma.toUpperCase();
+  document.getElementById('hero-name').textContent = nome;
+  document.getElementById('hdr-av').textContent = STATE.initials;
+  document.getElementById('perf-av').textContent = STATE.initials;
+  document.getElementById('perf-name').textContent = nome;
+  document.getElementById('perf-turma').textContent = `Turma ${STATE.turma}`;
+  document.getElementById('podio-sub').textContent = `Turma ${STATE.turma} · atualiza em tempo real`;
+  const myPlayer = PLAYERS.find(p=>p.id==='LU');
+  if(myPlayer) myPlayer.name = nome + ' (você)';
+  renderAll();
+  showScreen('screen-home');
+  document.getElementById('main-nav').style.display='flex';
+  startLiveRanking();
+}
+
+function renderAll(){
+  renderLessons(); renderModules(); renderTasks(); renderRanking(); renderPerfil(); renderBadges();
+}
+
+// ── LESSONS ──
+function renderLessons(){
+  const el = document.getElementById('lesson-list');
+  el.innerHTML = LESSONS.map((l,i)=>`
+    <div class="lesson-card ${l.locked?'locked':''}" onclick="${l.locked?'':'startLesson('+i+')'}">
+      <div class="lesson-icon" style="background:${l.iconBg}">${l.icon}</div>
+      <div class="lesson-info">
+        <div class="lesson-title">${l.title}</div>
+        <div class="lesson-sub">${l.sub}</div>
+      </div>
+      <div class="lesson-right">
+        ${l.locked?'<span style="font-size:18px">🔒</span>':`<span class="xp-badge">+${l.xp} XP</span>`}
+        ${!l.locked&&l.done?'<div class="progress-mini"><div class="progress-mini-fill" style="width:100%"></div></div>':''}
+        ${l.done?'<span style="font-size:14px;color:var(--greenM)">✓</span>':''}
+      </div>
+    </div>`).join('');
+}
+
+// ── MODULES ──
+function renderModules(){
+  document.getElementById('module-list').innerHTML = MODULES.map(m=>`
+    <div class="module-card">
+      <div class="module-header">
+        <div class="module-icon" style="background:${m.bg}">${m.icon}</div>
+        <div class="module-info">
+          <div class="module-name">${m.name}</div>
+          <div class="module-bar"><div class="module-fill" style="width:${m.pct}%;background:${m.color}"></div></div>
+        </div>
+        <span class="module-pct">${m.pct}%</span>
+      </div>
+    </div>`).join('');
+}
+
+// ── LESSON ENGINE ──
+let currentLesson = null;
+function startLesson(idx){
+  currentLesson = LESSONS[idx];
+  STATE.lessonIdx = idx;
+  STATE.questionIdx = 0;
+  STATE.correctCount = 0;
+  STATE.wrongCount = 0;
+  STATE.lives = 3;
+  showScreen('screen-lesson');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const lesson = currentLesson;
+  const qi = STATE.questionIdx;
+  const total = lesson.questions.length;
+  const pct = Math.round((qi/total)*100);
+  document.getElementById('les-prog').style.width = pct+'%';
+  document.getElementById('lives-row').innerHTML = Array.from({length:3},(_,i)=>`<span class="heart">${i<STATE.lives?'❤️':'🖤'}</span>`).join('');
+
+  if(qi >= total){ showResult(); return; }
+
+  const q = lesson.questions[qi];
+  STATE.selectedOption = null;
+  STATE.answered = false;
+
+  document.getElementById('lesson-body').innerHTML = `
+    <div class="q-step">Pergunta ${qi+1} de ${total}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="q-tip">${q.tip}</div>
+    <div class="options" id="options-wrap">
+      ${q.opts.map((o,i)=>`
+        <button class="option" id="opt-${i}" onclick="selectOption(${i})">
+          <span class="option-letter">${['A','B','C','D'][i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div id="feedback-area"></div>
+    <button class="btn btn-primary" id="confirm-btn" onclick="confirmAnswer()" style="display:none">Confirmar</button>
+  `;
+}
+
+function selectOption(i){
+  if(STATE.answered) return;
+  STATE.selectedOption = i;
+  document.querySelectorAll('.option').forEach((el,idx)=>{
+    el.className = 'option' + (idx===i?' selected':'');
+  });
+  document.getElementById('confirm-btn').style.display='flex';
+}
+
+function confirmAnswer(){
+  if(STATE.selectedOption === null || STATE.answered) return;
+  STATE.answered = true;
+  const q = currentLesson.questions[STATE.questionIdx];
+  const correct = STATE.selectedOption === q.ans;
+  document.querySelectorAll('.option').forEach((el,idx)=>{
+    if(idx===q.ans) el.className='option correct';
+    else if(idx===STATE.selectedOption && !correct) el.className='option wrong';
+  });
+  const fb = document.getElementById('feedback-area');
+  if(correct){
+    STATE.correctCount++;
+    fb.innerHTML=`<div class="feedback-bar correct">✓ Correto! Muito bem!</div><div class="xp-pop">+10 XP ganho!</div>`;
+    addXP(10);
+  } else {
+    STATE.lives = Math.max(0, STATE.lives-1);
+    STATE.wrongCount++;
+    fb.innerHTML=`<div class="feedback-bar wrong">✗ Incorreto. A resposta era: ${q.opts[q.ans]}</div>`;
+    document.getElementById('lives-row').innerHTML = Array.from({length:3},(_,i)=>`<span class="heart">${i<STATE.lives?'❤️':'🖤'}</span>`).join('');
+  }
+  document.getElementById('confirm-btn').textContent='Próxima →';
+  document.getElementById('confirm-btn').onclick = nextQuestion;
+}
+
+function nextQuestion(){
+  STATE.questionIdx++;
+  renderQuestion();
+}
+
+function showResult(){
+  const lesson = currentLesson;
+  const total = lesson.questions.length;
+  const acc = Math.round((STATE.correctCount/total)*100);
+  const xpGained = lesson.xp + (acc===100?20:0);
+  addXP(xpGained - STATE.correctCount*10);
+  LESSONS[STATE.lessonIdx].done = true;
+  renderLessons();
+  document.getElementById('res-icon').textContent = acc>=70?'🎉':'😅';
+  document.getElementById('res-title').textContent = acc>=70?'Lição concluída!':'Quase lá!';
+  document.getElementById('res-sub').textContent = acc===100?'Perfeito! 100% de acertos!':acc>=70?'Bom trabalho, continue assim!':'Não desanime, tente novamente!';
+  document.getElementById('res-xp').textContent = '+'+xpGained;
+  document.getElementById('res-acc').textContent = acc+'%';
+  document.getElementById('res-streak').textContent = STATE.streak;
+  TASKS[0].done = true;
+  renderTasks();
+  showScreen('screen-result');
+}
+
+function addXP(amount){
+  STATE.xp += amount;
+  const myP = PLAYERS.find(p=>p.id==='LU');
+  if(myP) myP.xp = STATE.xp;
+  updateXPDisplay();
+}
+
+function updateXPDisplay(){
+  const xpInLevel = STATE.xp % 1000;
+  document.getElementById('hdr-xp').textContent = STATE.xp;
+  document.getElementById('xp-label').textContent = `${STATE.xp} / ${(Math.floor(STATE.xp/1000)+1)*1000} XP`;
+  document.getElementById('xp-fill').style.width = (xpInLevel/10)+'%';
+  document.getElementById('p-xp').textContent = STATE.xp;
+}
+
+// ── RANKING ──
+function renderRanking(){
+  const sorted = [...PLAYERS].sort((a,b)=>b.xp-a.xp);
+  const top3 = sorted.slice(0,3);
+  document.getElementById('podio-wrap').innerHTML = `
+    <div class="p-col">
+      <div class="p-av silver">${top3[1].id}</div>
+      <div class="p-name">${top3[1].name.split(' ')[0]}</div>
+      <div class="p-xp">${top3[1].xp} XP</div>
+      <div class="p-block pb-silver">🥈</div>
+    </div>
+    <div class="p-col">
+      <div class="p-av gold">${top3[0].id}</div>
+      <div class="p-name">${top3[0].name.split(' ')[0]}</div>
+      <div class="p-xp">${top3[0].xp} XP</div>
+      <div class="p-block pb-gold">🥇</div>
+    </div>
+    <div class="p-col">
+      <div class="p-av bronze">${top3[2].id}</div>
+      <div class="p-name">${top3[2].name.split(' ')[0]}</div>
+      <div class="p-xp">${top3[2].xp} XP</div>
+      <div class="p-block pb-bronze">🥉</div>
+    </div>`;
+
+  const list = document.getElementById('rank-list');
+  list.innerHTML = sorted.map((p,i)=>{
+    const isMe = p.id==='LU';
+    const cls = isMe?'me':'';
+    return `<div class="rank-row ${cls}" id="rrow-${p.id}">
+      <span class="rank-num">${i+1}</span>
+      <div class="rank-av" style="background:${p.color};color:${p.tc}">${p.id}</div>
+      <div class="rank-info">
+        <div class="rank-name">${p.name}</div>
+        <div class="rank-xpstr">${p.xp} XP</div>
+      </div>
+      <span class="rank-pts">${p.xp}</span>
+    </div>`;
+  }).join('');
+
+  const myPos = sorted.findIndex(p=>p.id==='LU')+1;
+  document.getElementById('p-pos').textContent = '#'+myPos;
+}
+
+let prevRanks = {};
+function startLiveRanking(){
+  PLAYERS.forEach((p,i)=>{ prevRanks[p.id]=i; });
+  setInterval(()=>{
+    const idx = Math.floor(Math.random()*PLAYERS.length);
+    const gain = (Math.floor(Math.random()*3)+1)*10;
+    PLAYERS[idx].xp += gain;
+    STATE.rankOnline = 10 + Math.floor(Math.random()*6);
+    document.getElementById('online-count').textContent = STATE.rankOnline+' alunos online agora';
+    const sorted = [...PLAYERS].sort((a,b)=>b.xp-a.xp);
+    sorted.forEach((p,i)=>{
+      const row = document.getElementById('rrow-'+p.id);
+      if(row){
+        const prev = prevRanks[p.id];
+        row.className = 'rank-row'+(p.id==='LU'?' me':'')+(i<prev?' up':i>prev?' down':'');
+        row.querySelector('.rank-name').textContent = p.name;
+        row.querySelector('.rank-xpstr').textContent = p.xp+' XP';
+        row.querySelector('.rank-pts').textContent = p.xp;
+        setTimeout(()=>{ if(row) row.className='rank-row'+(p.id==='LU'?' me':''); },800);
+      }
+    });
+    const top3 = sorted.slice(0,3);
+    ['p-av','p-name','p-xp'].forEach(cls=>{});
+    document.querySelector('.p-av.gold').textContent = top3[0].id;
+    document.querySelector('.p-av.silver').textContent = top3[1].id;
+    document.querySelector('.p-av.bronze').textContent = top3[2].id;
+    document.querySelectorAll('.p-name')[0].textContent = top3[1].name.split(' ')[0];
+    document.querySelectorAll('.p-name')[1].textContent = top3[0].name.split(' ')[0];
+    document.querySelectorAll('.p-name')[2].textContent = top3[2].name.split(' ')[0];
+    document.querySelectorAll('.p-xp')[0].textContent = top3[1].xp+' XP';
+    document.querySelectorAll('.p-xp')[1].textContent = top3[0].xp+' XP';
+    document.querySelectorAll('.p-xp')[2].textContent = top3[2].xp+' XP';
+    sorted.forEach((p,i)=>{ prevRanks[p.id]=i; });
+    addFeedItem(PLAYERS[idx]);
+    const myPos = sorted.findIndex(p=>p.id==='LU')+1;
+    document.getElementById('p-pos').textContent='#'+myPos;
+  }, 2500);
+}
+
+function addFeedItem(player){
+  const feed = document.getElementById('feed-list');
+  if(!feed) return;
+  const icons = ['📘','⚡','🏆','🎯','✅'];
+  const msg = FEED_MSGS[Math.floor(Math.random()*FEED_MSGS.length)](player);
+  const icon = icons[Math.floor(Math.random()*icons.length)];
+  const item = document.createElement('div');
+  item.className='feed-item';
+  item.innerHTML=`<span style="font-size:14px">${icon}</span><span>${msg}</span>`;
+  feed.insertBefore(item,feed.firstChild);
+  while(feed.children.length>4) feed.removeChild(feed.lastChild);
+}
+
+// ── TASKS ──
+function renderTasks(){
+  const doneCount = TASKS.filter(t=>t.done).length;
+  STATE.tasksDone = TASKS.map(t=>t.done);
+  const pct = Math.round((doneCount/TASKS.length)*100);
+  document.getElementById('task-done-count').textContent = doneCount;
+  document.getElementById('task-prog').style.width = pct+'%';
+  document.getElementById('task-prog-lbl').textContent = pct+'%';
+  const remaining = TASKS.filter(t=>!t.done).length;
+  const badge = document.getElementById('task-badge');
+  if(remaining>0){ badge.textContent=remaining; badge.style.display='block'; }
+  else badge.style.display='none';
+
+  document.getElementById('task-list').innerHTML = TASKS.map((t,i)=>`
+    <div class="task-item" onclick="toggleTask(${i})">
+      <div class="task-check ${t.done?'done':''}">${t.done?'✓':''}</div>
+      <div class="task-body">
+        <div class="task-name ${t.done?'done-text':''}">${t.name}</div>
+        <div class="task-desc">${t.desc}</div>
+      </div>
+      <span class="task-xp ${t.done?'done':'todo'}">+${t.xp} XP</span>
+    </div>`).join('');
+}
+
+function toggleTask(i){
+  if(TASKS[i].done) return;
+  TASKS[i].done = true;
+  addXP(TASKS[i].xp);
+  renderTasks();
+}
+
+// ── PERFIL ──
+function renderPerfil(){
+  const nomes = ['Iniciante','Aprendiz','Explorador','Aventureiro','Especialista','Mestre','Lenda'];
+  const nivel = Math.min(Math.floor(STATE.xp/200), nomes.length-1);
+  document.getElementById('p-xp').textContent = STATE.xp;
+  document.getElementById('p-streak').textContent = STATE.streak;
+  document.getElementById('perf-nivel').textContent = `Nível ${nivel+1} — ${nomes[nivel]}`;
+  document.getElementById('nivel-num').textContent = nivel+1;
+}
+
+function renderBadges(){
+  document.getElementById('badges-grid').innerHTML = BADGES.map(b=>`
+    <div class="badge-item">
+      <div class="badge-icon ${b.unlocked?'unlocked':'locked'}">${b.icon}</div>
+      <span class="badge-lbl">${b.label}</span>
+    </div>`).join('');
+}
+
+// ── NAV ──
+function showTab(tab){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('nav-'+tab).classList.add('active');
+  showScreen('screen-'+tab);
+  if(tab==='podio') renderRanking();
+  if(tab==='perfil'){ renderPerfil(); renderBadges(); }
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goBack(){ showTab('home'); }
+function goHome(){ showTab('home'); }
+</script>
+</html>
